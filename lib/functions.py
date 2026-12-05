@@ -39,6 +39,22 @@ def get_ip_address():
     return local_ip
 
 
+def get_listen_hosts(listen_ip):
+    """Return the addresses to bind to. For 0.0.0.0, also bind :: when IPv6 works,
+    so clients resolving the .local name to an IPv6 address (e.g. Firefox) can connect."""
+    if listen_ip and listen_ip != "0.0.0.0":
+        return [listen_ip]
+    hosts = ["0.0.0.0"]
+    try:
+        with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as s:
+            s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+            s.bind(("::", 0))
+        hosts.append("::")
+    except OSError:
+        pass
+    return hosts
+
+
 def get_last_logs(n=100):
     file_path = 'visualizer.log'
     # If the file does not exist, create it with write permissions

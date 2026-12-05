@@ -1,7 +1,7 @@
 from flask import Flask
 import asyncio
 import websockets
-from lib.functions import get_ip_address
+from lib.functions import get_ip_address, get_listen_hosts
 import json
 from collections import deque
 from lib.log_setup import logger
@@ -244,7 +244,7 @@ def start_server(loop):
             listen_ip = "0.0.0.0"
 
         logger.info("WebSocket listening on: " + show_ip + ":8765")
-        async with websockets.serve(handler, listen_ip, 8765):
+        async with websockets.serve(handler, get_listen_hosts(listen_ip), 8765):
             await asyncio.Future()
 
     asyncio.set_event_loop(loop)

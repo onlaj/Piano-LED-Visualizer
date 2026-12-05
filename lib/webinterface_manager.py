@@ -5,6 +5,7 @@ import threading
 from waitress import serve
 
 import webinterface as web_mod
+from lib.functions import get_listen_hosts
 from lib.log_setup import logger
 from webinterface import webinterface, app_state
 
@@ -52,7 +53,9 @@ class WebInterfaceManager:
             processThread = threading.Thread(
                 target=serve,
                 args=(webinterface,),
-                kwargs={'host': listen_ip, 'port': listen_port, 'threads': 20},
+                kwargs={'listen': " ".join(f"[{h}]:{listen_port}" if ":" in h else f"{h}:{listen_port}"
+                                           for h in get_listen_hosts(listen_ip)),
+                        'threads': 20},
                 daemon=True
             )
             processThread.start()
