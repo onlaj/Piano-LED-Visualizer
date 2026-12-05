@@ -4,6 +4,7 @@ from werkzeug.security import safe_join
 from lib.functions import (get_last_logs, find_between, fastColorWipe, play_midi, clamp, validate_schedule_overlaps,
                            HAT_DISABLED, read_cover_open)
 from lib.led_animations import get_registry
+from lib.led_calibration import LedCalibration
 import lib.colormaps as cmap
 import psutil
 import threading
@@ -2647,6 +2648,33 @@ def reload_app_state():
     if hasattr(app_state, 'learning') and app_state.learning:
         app_state.learning.usersettings = app_state.usersettings
         app_state.learning.ledsettings = app_state.ledsettings
+
+
+@webinterface.route('/api/led_calibration', methods=['GET'])
+def led_calibration():
+    """Auto-align the LED strip: start, skip, undo, cancel, save or just poll the status."""
+    action = request.args.get('action', 'status')
+    calibration = app_state.led_calibration
+
+    if action == "start":
+        app_state.menu.is_animation_running = False
+        app_state.menu.is_idle_animation_running = False
+        calibration = LedCalibration(app_state.ledstrip, app_state.ledsettings, app_state.usersettings)
+        app_state.led_calibration = calibration
+        calibration.start()
+    elif calibration is None:
+        return jsonify(active=False)
+    elif action == "skip":
+        calibration.skip()
+    elif action == "undo":
+        calibration.undo()
+    elif action == "cancel":
+        calibration.cancel()
+    elif action == "save":
+        saved = calibration.apply()
+        return jsonify(active=False, saved=saved)
+
+    return jsonify(calibration.status())
 
 
 @webinterface.route('/api/set_practice_active', methods=['POST'])

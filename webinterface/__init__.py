@@ -39,6 +39,7 @@ class AppState:
         self.current_profile_id = None
         # Currently selected profile id (set by web UI); None if not selected
         self.practice_active = False  # Track when practice tab is active
+        self.led_calibration = None  # LED strip auto-align in progress (lib.led_calibration)
         self.websocket_midi_clients = set()  # Track active websocket MIDI clients
 
 

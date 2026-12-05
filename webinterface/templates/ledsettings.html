@@ -370,6 +370,66 @@
                         </div>
                     </div>
                 </div>
+                <div id="led_calibration_block">
+                    <button id="led_calibration_start" onclick="led_calibration('start')"
+                        class="w-full h-10 outline-none glass-light hover:glass font-bold py-2 px-2 rounded-glass transition-smooth-fast inline-flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                        </svg>
+                        <span data-translate="auto_align_leds">Auto-align LEDs</span>
+                    </button>
+                    <div id="led_calibration_panel" class="hidden glass-light rounded-glass p-3 space-y-3">
+                        <div class="text-xs text-gray-600 dark:text-gray-400" data-translate="auto_align_intro">
+                            Set Led Count and Leds per meter first. Then answer each step by pressing a key on your
+                            piano.</div>
+                        <div class="font-semibold">
+                            <span data-calibration-step="lowest" data-translate="auto_align_press_lowest">Press the
+                                lowest key on your piano</span>
+                            <span data-calibration-step="highest" data-translate="auto_align_press_highest">Now press
+                                the highest key</span>
+                            <span data-calibration-step="sweep" data-translate="auto_align_press_lit">Press the key
+                                directly under the lit LED</span>
+                            <span data-calibration-step="done" data-translate="auto_align_done">Done. Press any key to
+                                see where its LED will be, then save.</span>
+                            <span data-calibration-step="failed" data-translate="auto_align_failed">The presses don't
+                                line up. Check Led Count and Leds per meter, then try again.</span>
+                        </div>
+                        <div id="led_calibration_progress" class="text-xs text-gray-600 dark:text-gray-400"></div>
+                        <div id="led_calibration_result" class="hidden grid grid-cols-3 gap-2 text-sm">
+                            <div>
+                                <div class="text-xs text-gray-600 dark:text-gray-400" data-translate="reverse">Reverse</div>
+                                <span id="led_calibration_reverse_0" data-translate="normal">Normal</span>
+                                <span id="led_calibration_reverse_1" data-translate="inverted">Inverted</span>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-600 dark:text-gray-400" data-translate="shift">Shift</div>
+                                <span id="led_calibration_shift"></span>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-600 dark:text-gray-400" data-translate="led_note_offsets">
+                                    LED Note Offsets</div>
+                                <span id="led_calibration_offsets"></span>
+                            </div>
+                        </div>
+                        <div id="led_calibration_lpm_hint" class="hidden text-xs text-yellow-500">
+                            <span data-translate="auto_align_lpm_hint">Leds per meter doesn't match the strip. Measured
+                                about:</span>
+                            <span id="led_calibration_lpm"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="led_calibration_skip" onclick="led_calibration('skip')" class="w-full outline-none glass-light hover:glass font-bold leading-tight py-2 px-3 rounded-glass transition-smooth-fast"
+                                data-translate="auto_align_no_key">No key under this LED</button>
+                            <button id="led_calibration_undo" onclick="led_calibration('undo')" class="w-full outline-none glass-light hover:glass font-bold leading-tight py-2 px-3 rounded-glass transition-smooth-fast"
+                                data-translate="auto_align_undo">Undo</button>
+                            <button id="led_calibration_save" onclick="led_calibration('save')" class="w-full outline-none glass-light hover:glass font-bold leading-tight py-2 px-3 rounded-glass transition-smooth-fast"
+                                data-translate="auto_align_save">Save</button>
+                            <button onclick="led_calibration('cancel')" class="w-full outline-none glass-light hover:glass font-bold leading-tight py-2 px-3 rounded-glass transition-smooth-fast"
+                                data-translate="cancel">Cancel</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 

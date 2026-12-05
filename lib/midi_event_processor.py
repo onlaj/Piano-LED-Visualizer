@@ -82,6 +82,13 @@ class MIDIEventProcessor:
             msg_type = getattr(msg, "type", None)
             velocity = getattr(msg, "velocity", 0)
 
+            # while the LED strip is being aligned, key presses answer the calibration
+            calibration = getattr(app_state, 'led_calibration', None)
+            if calibration is not None and calibration.is_listening():
+                if msg_type == "note_on" and velocity > 0 and source != "computer":
+                    calibration.on_note(msg.note)
+                return
+
             # in learning, only computer guide notes drive LEDs; piano still
             # records and is queued for LearnMIDI matching
             skip_piano_leds = midi_mode == "learning" and source == "piano"

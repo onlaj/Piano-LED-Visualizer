@@ -37,6 +37,9 @@ function loadAjax(subpage) {
 
     const mainElement = document.getElementById("main");
     clearInterval(window.led_power_interval);
+    if (window.led_calibration_active) {
+        led_calibration("cancel");
+    }
 
     // Restore padding if leaving practice tab
     if (current_page === "practice" && subpage !== "practice") {
@@ -75,6 +78,7 @@ function loadAjax(subpage) {
                         populate_colormaps(["velocityrainbow_colormap","rainbow_colormap"]);
                         initialize_led_settings();
                         get_current_sequence_setting();
+                        led_calibration("status");
                         clearInterval(homepage_interval);
                         setAdvancedMode(advancedMode);
                         if(typeof get_presets === 'function') {

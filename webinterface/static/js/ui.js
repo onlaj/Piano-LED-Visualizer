@@ -2472,6 +2472,64 @@ function show_note_offsets(note_offsets) {
     }
 }
 
+function led_calibration(action) {
+    const xhttp = new XMLHttpRequest();
+    xhttp.timeout = 5000;
+    xhttp.onreadystatechange = function () {
+        if (this.readyState === 4 && this.status === 200) {
+            const response = JSON.parse(this.responseText);
+            show_led_calibration(response);
+            if (response["saved"]) {
+                get_settings();
+                temporary_show_chords_animation(true);
+            }
+        }
+    };
+    xhttp.open("GET", "/api/led_calibration?action=" + action, true);
+    xhttp.send();
+}
+
+function show_led_calibration(status) {
+    clearTimeout(window.led_calibration_timeout);
+    const panel = document.getElementById("led_calibration_panel");
+    window.led_calibration_active = status["active"] === true;
+    if (!panel) {
+        return;
+    }
+    panel.classList.toggle("hidden", !window.led_calibration_active);
+    document.getElementById("led_calibration_start").classList.toggle("hidden", window.led_calibration_active);
+    if (!window.led_calibration_active) {
+        return;
+    }
+    // keep asking while the user is pressing keys; the Pi gives up if we stop
+    window.led_calibration_timeout = setTimeout(() => led_calibration("status"), 500);
+
+    const result = status["result"];
+    const step = status["phase"] === "done" && !result ? "failed" : status["phase"];
+    panel.querySelectorAll("[data-calibration-step]").forEach(element => {
+        element.classList.toggle("hidden", element.dataset.calibrationStep !== step);
+    });
+
+    let progress = "";
+    if (status["phase"] === "sweep") {
+        progress = "LED " + status["led"] + " · " + status["step"] + " / " + status["steps"];
+    }
+    document.getElementById("led_calibration_progress").textContent = progress;
+
+    document.getElementById("led_calibration_skip").disabled = status["phase"] !== "sweep";
+    document.getElementById("led_calibration_undo").disabled = !status["can_undo"];
+    document.getElementById("led_calibration_save").classList.toggle("hidden", !result);
+    document.getElementById("led_calibration_result").classList.toggle("hidden", !result);
+    document.getElementById("led_calibration_lpm_hint").classList.toggle("hidden", !(result && result["suggested_leds_per_meter"]));
+    if (result) {
+        document.getElementById("led_calibration_reverse_0").classList.toggle("hidden", result["reverse"] === 1);
+        document.getElementById("led_calibration_reverse_1").classList.toggle("hidden", result["reverse"] !== 1);
+        document.getElementById("led_calibration_shift").textContent = result["shift"];
+        document.getElementById("led_calibration_offsets").textContent = result["note_offsets"].length;
+        document.getElementById("led_calibration_lpm").textContent = result["suggested_leds_per_meter"] || "";
+    }
+}
+
 function show_left_slider(element) {
     element.value = Math.min(element.value, element.parentNode.childNodes[5].value);
     const value = (100 / (parseInt(element.max) - parseInt(element.min))) * parseInt(element.value) - (100 / (parseInt(element.max) - parseInt(element.min))) * parseInt(element.min);
