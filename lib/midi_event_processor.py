@@ -101,7 +101,7 @@ class MIDIEventProcessor:
                     if msg_type == "note_off" or velocity == 0:
                         handle_note_off(msg, msg_timestamp, note_position, source)
                     elif velocity > 0:
-                        handle_note_on(msg, msg_timestamp, note_position, is_guide)
+                        handle_note_on(msg, msg_timestamp, note_position, is_guide, source)
             elif msg_type == "control_change":
                 handle_control_change(msg, msg_timestamp)
 
@@ -191,7 +191,7 @@ class MIDIEventProcessor:
         if self.saving.is_recording:
             self.saving.add_track("note_off", msg.note, velocity, msg_timestamp)
 
-    def handle_note_on(self, msg, msg_timestamp, note_position, is_guide=False):
+    def handle_note_on(self, msg, msg_timestamp, note_position, is_guide=False, source=None):
         """
         Handle note-on MIDI events.
         
@@ -203,6 +203,7 @@ class MIDIEventProcessor:
             msg_timestamp: Timestamp when the message was received
             note_position: Position on the LED strip corresponding to the note
             is_guide: True for a Learning mode guide light from the computer
+            source: Origin of the message ("piano", "computer", "websocket", or None)
         """
         velocity = msg.velocity
 
@@ -215,9 +216,10 @@ class MIDIEventProcessor:
         self.ledstrip.keylist_guide[note_position] = 1 if is_guide else 0
 
         # Parse channel first so Synthesia left/right guides use hand colors as
-        # the stored color of record, not the LED color mode.
+        # the stored color of record, not the LED color mode. Notes played on
+        # the piano are never guides, whatever channel the piano transmits on.
         channel = getattr(msg, "channel", None)
-        is_hand_guide = channel in GUIDE_CHANNELS
+        is_hand_guide = source != "piano" and channel in GUIDE_CHANNELS
         use_hand_color = is_hand_guide and self.ledsettings.skipped_notes != "Finger-based"
 
         if use_hand_color:
