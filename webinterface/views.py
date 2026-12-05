@@ -1,10 +1,28 @@
 from webinterface import webinterface, app_state
 from flask import render_template, request, jsonify
 import os
+import subprocess
 
 import time
 
 ALLOWED_EXTENSIONS = {'mid', 'musicxml', 'mxl', 'xml', 'abc'}
+
+
+def _get_app_version():
+    # Commit of the code that is running, read once at startup so it changes
+    # only after an update has been followed by a restart.
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        result = subprocess.run(
+            ["git", "-c", "safe.directory=*", "-C", root, "log", "-1", "--format=%h · %cs"],
+            capture_output=True, text=True, timeout=5,
+        )
+        return result.stdout.strip() or "unknown"
+    except Exception:
+        return "unknown"
+
+
+APP_VERSION = _get_app_version()
 
 
 def allowed_file(filename):
@@ -31,7 +49,7 @@ def index():
 
 @webinterface.route('/home')
 def home():
-    return render_template('home.html')
+    return render_template('home.html', app_version=APP_VERSION)
 
 
 @webinterface.route('/ledsettings')
