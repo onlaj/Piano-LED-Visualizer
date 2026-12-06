@@ -390,6 +390,8 @@ const translations = {
         learning_mode_help: "Learning: transparent link between piano and computer. Synthesia guide-on (note_on velocity 1) and guide-off (note_off channel 0) drive the LEDs. Notes pass both ways; control changes from the computer can be blocked.",
         suppress_computer_control: "Block control and program changes from computer to piano",
         suppress_computer_control_help: "In Learning mode, stop control_change (reverb, volume, etc.) and program_change (instrument) messages from reaching the piano. Notes and guide lights still pass through.",
+        forward_piano_to_computer: "Send piano to computer in Light show",
+        forward_piano_to_computer_help: "Also send everything played on the piano to the Computer Port, so a keyboard without speakers can be heard through a synth or DAW on the computer. Learning mode always does this.",
         piano_port_help: "Used for lighting keys in Light show mode, and for playing notes back to the piano in Learning mode.",
         computer_port_help: "RTP MIDI, USB-USB, or Bluetooth peer used with Synthesia and similar apps in Learning mode.",
         select_computer_port: "Select Computer Port",

@@ -440,5 +440,52 @@ class TestInputPortsCloseSafely(unittest.TestCase):
         self.assertIsNone(instance.computer_in)
 
 
+class TestForwardPianoToComputer(unittest.TestCase):
+    def _make_instance(self, mode, forward):
+        instance = MidiPorts.__new__(MidiPorts)
+        instance.usersettings = FakeSettings({})
+        instance._midi_mode_cache = mode
+        instance._forward_piano_to_computer = forward
+        instance._midi_logging = False
+        instance._router = MagicMock()
+        instance._enqueue_for_leds = MagicMock()
+        instance._maybe_forward_to_websocket = lambda msg: None
+        instance._record_midi_activity = lambda: None
+        instance.thru = []
+        instance._queue_thru = lambda dest, msg: instance.thru.append(dest)
+        return instance
+
+    def _play(self, instance):
+        import mido
+        instance.route_midi_message(mido.Message("note_on", note=60, velocity=90), "piano")
+
+    def test_light_show_does_not_forward_by_default(self):
+        instance = self._make_instance("light_show", False)
+        self._play(instance)
+        self.assertEqual(instance.thru, [])
+        instance._enqueue_for_leds.assert_called_once()
+
+    def test_light_show_forwards_when_enabled_and_still_lights_leds(self):
+        instance = self._make_instance("light_show", True)
+        self._play(instance)
+        self.assertEqual(instance.thru, ["computer"])
+        instance._enqueue_for_leds.assert_called_once()
+        instance._router.from_piano.assert_not_called()
+
+    def test_learning_forwards_regardless_of_setting(self):
+        instance = self._make_instance("learning", False)
+        self._play(instance)
+        self.assertEqual(instance.thru, ["computer"])
+        instance._router.from_piano.assert_called_once()
+
+    def test_setting_is_saved(self):
+        instance = MidiPorts.__new__(MidiPorts)
+        instance.usersettings = FakeSettings({})
+        self.assertTrue(instance.set_forward_piano_to_computer(True))
+        self.assertEqual(instance.usersettings.changed["forward_piano_to_computer"], "1")
+        instance._refresh_forward_piano_to_computer()
+        self.assertTrue(instance._forward_piano_to_computer)
+
+
 if __name__ == "__main__":
     unittest.main()

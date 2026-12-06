@@ -39,6 +39,7 @@ class TestMidiActivityEvent(unittest.TestCase):
         instance = MidiPorts.__new__(MidiPorts)
         instance.usersettings = FakeSettings({})
         instance._midi_mode_cache = "light_show"
+        instance._forward_piano_to_computer = False
         instance.last_activity = 0
         instance.midi_activity_event = threading.Event()
         instance._router = type("Router", (), {"from_piano": lambda self, msg: None, "reset": lambda self: None})()

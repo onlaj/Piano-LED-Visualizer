@@ -125,6 +125,7 @@ class MidiPorts:
         self._router = LearningRouter()
         self._midi_mode_cache = "light_show"
         self._suppress_computer_control = True
+        self._forward_piano_to_computer = False
         self._midi_logging = False
 
         try:
@@ -138,6 +139,7 @@ class MidiPorts:
         self.migrate_port_settings()
         self._midi_mode_cache = self.get_midi_mode()
         self._refresh_suppress_computer_control()
+        self._refresh_forward_piano_to_computer()
         self._refresh_midi_logging()
         self._thru_thread.start()
         self.setup_ports()
@@ -559,6 +561,7 @@ class MidiPorts:
     def reload_settings(self):
         """Re-read the cached settings after they were changed behind our back."""
         self._refresh_suppress_computer_control()
+        self._refresh_forward_piano_to_computer()
         self._refresh_midi_logging()
         self.set_midi_mode(self.get_midi_mode())
 
@@ -571,6 +574,16 @@ class MidiPorts:
         self.usersettings.change_setting_value("suppress_computer_control", value)
         self._suppress_computer_control = bool(enabled)
         return self._suppress_computer_control
+
+    def _refresh_forward_piano_to_computer(self):
+        value = self.usersettings.get_setting_value("forward_piano_to_computer")
+        self._forward_piano_to_computer = str(value) in ("1", "true", "True")
+
+    def set_forward_piano_to_computer(self, enabled):
+        value = "1" if enabled else "0"
+        self.usersettings.change_setting_value("forward_piano_to_computer", value)
+        self._forward_piano_to_computer = bool(enabled)
+        return self._forward_piano_to_computer
 
     def _refresh_midi_logging(self):
         value = self.usersettings.get_setting_value("midi_logging")
@@ -694,7 +707,7 @@ class MidiPorts:
         self.midi_activity_event.set()
 
     def route_midi_message(self, msg, source):
-        # light_show: piano -> LEDs
+        # light_show: piano -> LEDs, and to the computer if forwarding is on
         # learning: piano <-> computer thru, with the computer's light stream
         # split off to the LEDs (see lib/learning_router.py)
         learning = self.midi_mode == "learning"
@@ -703,6 +716,7 @@ class MidiPorts:
         if source == "piano":
             if learning:
                 self._router.from_piano(msg)
+            if learning or self._forward_piano_to_computer:
                 self._queue_thru("computer", msg)
             # in learning mode the LED queue is still needed for LearnMIDI
             # matching and recording; the processor skips the LEDs itself

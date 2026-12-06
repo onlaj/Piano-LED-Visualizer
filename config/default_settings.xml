@@ -120,6 +120,8 @@
 	<!-- Block control_change (reverb/volume/etc.) and program_change (instrument)
 	     from computer->piano in Learning mode -->
 	<suppress_computer_control>1</suppress_computer_control>
+	<!-- Send piano input to the computer port in Light show mode too -->
+	<forward_piano_to_computer>0</forward_piano_to_computer>
 	<!-- Legacy port keys kept for migration fallback -->
 	<input_port>default</input_port>
 	<secondary_input_port>default</secondary_input_port>

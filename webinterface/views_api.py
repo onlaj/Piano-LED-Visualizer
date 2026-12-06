@@ -403,6 +403,10 @@ def change_setting():
         enabled = value in ("1", "true", "True", True)
         app_state.midiports.set_suppress_computer_control(enabled)
 
+    if setting_name == "forward_piano_to_computer":
+        enabled = value in ("1", "true", "True", True)
+        app_state.midiports.set_forward_piano_to_computer(enabled)
+
     # old names
     if setting_name == "input_port":
         app_state.usersettings.change_setting_value("piano_port", value)
@@ -2205,6 +2209,7 @@ def get_ports():
         "computer_port": computer_port,
         "midi_mode": app_state.usersettings.get_setting_value("midi_mode"),
         "suppress_computer_control": app_state.usersettings.get_setting_value("suppress_computer_control"),
+        "forward_piano_to_computer": app_state.usersettings.get_setting_value("forward_piano_to_computer"),
         "input_port": piano_port,
         "secondary_input_port": computer_port,
         "play_port": piano_port,

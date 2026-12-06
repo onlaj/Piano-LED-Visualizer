@@ -1979,6 +1979,13 @@ function get_ports() {
                     || response["suppress_computer_control"] === true;
             }
 
+            const forwardPiano = document.getElementById("forward_piano_to_computer_checkbox");
+            if (forwardPiano) {
+                forwardPiano.checked = response["forward_piano_to_computer"] === "1"
+                    || response["forward_piano_to_computer"] === 1
+                    || response["forward_piano_to_computer"] === true;
+            }
+
             if (response["midi_logging"] === "1") {
                 const checkbox = document.getElementById("midi_events_checkbox");
                 if (checkbox) checkbox.checked = true;
