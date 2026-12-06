@@ -1193,7 +1193,7 @@ def change_setting():
         app_state.platform.shutdown()
 
     if setting_name == "update_rpi":
-        app_state.platform.update_visualizer()
+        app_state.platform.start_update()
 
     if setting_name == "restart_rtp":
         app_state.platform.restart_rtpmidid()
@@ -2680,6 +2680,16 @@ def led_calibration():
         return jsonify(active=False, saved=saved)
 
     return jsonify(calibration.status())
+
+
+@webinterface.route('/api/update_visualizer', methods=['GET'])
+def update_visualizer():
+    """Start an update with action=start, or just poll its progress."""
+    if not isinstance(getattr(app_state.platform, "update_status", None), dict):
+        return jsonify(state="unsupported")
+    if request.args.get('action') == "start":
+        app_state.platform.start_update()
+    return jsonify(app_state.platform.update_status)
 
 
 @webinterface.route('/api/set_practice_active', methods=['POST'])

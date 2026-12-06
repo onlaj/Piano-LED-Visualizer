@@ -226,16 +226,27 @@
                 </div>
                 <div class="advanced-content">
                     <label data-translate="update_visualizer" class="block text-xs font-semibold mb-2 text-gray-600 dark:text-gray-400">Update Visualizer</label>
-                    <button onclick="this.classList.add('hidden');handle_confirmation_button(this.nextElementSibling);"
+                    <button id="update_visualizer_button" onclick="this.classList.add('hidden');handle_confirmation_button(this.nextElementSibling);"
                             class="w-full h-10 outline-none glass-light hover:glass font-bold py-2 px-2 rounded-glass transition-smooth-fast inline-flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
                         </svg>
                     </button>
-                    <button onclick="change_setting('update_rpi', '0');temporary_disable_button(this, 25000);"
+                    <button onclick="this.classList.add('hidden');this.previousElementSibling.classList.remove('hidden');update_visualizer('start');"
                             class="w-full h-10 outline-none glass-light font-bold py-2 px-2 rounded-glass inline-flex items-center justify-center hidden">
                         <span class="uppercase text-xs" data-translate="confirm">Confirm</span>
                     </button>
+                    <div id="update_visualizer_status" class="hidden mt-2 text-xs">
+                        <span data-update-state="checking" class="animate-pulse" data-translate="update_checking">Checking for updates...</span>
+                        <span data-update-state="updating" class="animate-pulse text-yellow-500" data-translate="update_downloading">Updating, do not turn off your device...</span>
+                        <span data-update-state="installing" class="animate-pulse text-yellow-500" data-translate="update_installing">Installing requirements, do not turn off your device. This can take a few minutes...</span>
+                        <span data-update-state="up_to_date" data-translate="update_up_to_date">Already up to date.</span>
+                        <span data-update-state="finished" class="text-green-500" data-translate="update_finished">Update finished. Restart the Visualizer to apply it.</span>
+                        <span data-update-state="requirements_failed" class="text-red-400" data-translate="update_requirements_failed">Update downloaded, but installing requirements failed. Check the logs.</span>
+                        <span data-update-state="error" class="text-red-400" data-translate="update_failed">Update failed. Check the logs.</span>
+                        <span data-update-state="unsupported" class="text-red-400" data-translate="update_unsupported">Updating is not supported on this device.</span>
+                        <div id="update_visualizer_detail" class="text-gray-600 dark:text-gray-400"></div>
+                    </div>
                 </div>
             </div>
         </div>

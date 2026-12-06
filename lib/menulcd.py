@@ -1832,8 +1832,16 @@ class MenuLCD:
 
         if location == "Update_visualizer":
             if choice == "Confirm":
-                self.render_message("Updating...", "reboot is required", 5000)
-                self.platform.update_visualizer()
+                self.render_message("Updating...", "do not turn off", 1000)
+                result = self.platform.update_visualizer()
+                if result == "up_to_date":
+                    self.render_message("Already up to date", "", 3000)
+                elif result == "finished":
+                    self.render_message("Update finished", "restart is required", 5000)
+                elif result == "busy":
+                    self.render_message("Update already", "in progress", 3000)
+                else:
+                    self.render_message("Update failed", "check the logs", 5000)
             self.go_back()
 
         if location == "Shutdown":

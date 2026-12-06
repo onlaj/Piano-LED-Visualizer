@@ -7,6 +7,7 @@ from shutil import copyfile
 from lib.log_setup import logger
 import re
 import socket
+import threading
 from collections import defaultdict
 
 
@@ -193,13 +194,74 @@ class PlatformRasp(PlatformBase):
         logger.info("Dependency install completed successfully")
         return True
 
+    # Progress of the running (or last) update, polled by the web interface.
+    update_lock = threading.Lock()
+    update_status = {"state": "idle"}
+
+    @staticmethod
+    def _set_update_status(state, **details):
+        PlatformRasp.update_status = {"state": state, **details}
+        logger.info(f"Update status: {state} {details or ''}")
+
+    @staticmethod
+    def _git(*args):
+        result = subprocess.run(["sudo", "git", *args], capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            logger.error(f"git {' '.join(args)} failed (exit {result.returncode}): {result.stderr or result.stdout}")
+        return result
+
+    @staticmethod
+    def _git_error(result):
+        lines = (result.stderr or result.stdout).strip().splitlines()
+        return lines[-1] if lines else ""
+
+    @staticmethod
+    def start_update():
+        """Start the update in the background. Returns False if one is already running."""
+        if not PlatformRasp.update_lock.acquire(blocking=False):
+            return False
+        PlatformRasp._set_update_status("checking")
+        threading.Thread(target=PlatformRasp._run_update, daemon=True).start()
+        return True
+
     @staticmethod
     def update_visualizer():
+        """Update and wait for it. Returns the final state: up_to_date, finished,
+        requirements_failed, error, or busy if an update is already running."""
+        if not PlatformRasp.update_lock.acquire(blocking=False):
+            return "busy"
+        PlatformRasp._set_update_status("checking")
+        return PlatformRasp._run_update()
+
+    @staticmethod
+    def _run_update():
+        try:
+            PlatformRasp._update_steps()
+        except Exception as e:
+            logger.exception("Update failed")
+            PlatformRasp._set_update_status("error", detail=str(e))
+        finally:
+            PlatformRasp.update_lock.release()
+        return PlatformRasp.update_status["state"]
+
+    @staticmethod
+    def _update_steps():
         project_root = PlatformRasp._project_root()
         try:
             os.chdir(project_root)
         except OSError as e:
             logger.error(f"Could not chdir to project root {project_root}: {e}")
+            PlatformRasp._set_update_status("error", detail=str(e))
+            return
+
+        fetch = PlatformRasp._git("fetch", "origin", "master")
+        if fetch.returncode != 0:
+            PlatformRasp._set_update_status("error", detail=PlatformRasp._git_error(fetch))
+            return
+        current = PlatformRasp._git("rev-parse", "HEAD").stdout.strip()
+        commits = PlatformRasp._git("rev-list", "--count", "HEAD..FETCH_HEAD").stdout.strip()
+        if commits == "0":
+            PlatformRasp._set_update_status("up_to_date", version=current[:7])
             return
 
         codename = PlatformRasp._os_codename()
@@ -209,18 +271,25 @@ class PlatformRasp(PlatformBase):
             f"(OS codename={codename or 'unknown'}, "
             f"deps={'venv' if use_venv else 'system pip'})"
         )
+        PlatformRasp._set_update_status("updating", commits=commits)
 
-        call("sudo git reset --hard HEAD", shell=True)
-        call("sudo git checkout .", shell=True)
-        call(
-            "sudo git clean -fdx -e Songs/ -e "
-            "config/settings.xml -e config/wpa_disable_ap.conf -e visualizer.log "
-            "-e .venv -e .venv/ -e data/",
-            shell=True,
-        )
-        call("sudo git clean -fdx Songs/cache", shell=True)
-        call("sudo git pull origin master", shell=True)
-        PlatformRasp._install_requirements(project_root, use_venv)
+        PlatformRasp._git("reset", "--hard", "HEAD")
+        PlatformRasp._git("checkout", ".")
+        PlatformRasp._git("clean", "-fdx", "-e", "Songs/", "-e", "config/settings.xml",
+                          "-e", "config/wpa_disable_ap.conf", "-e", "visualizer.log",
+                          "-e", ".venv", "-e", ".venv/", "-e", "data/")
+        PlatformRasp._git("clean", "-fdx", "Songs/cache")
+        pull = PlatformRasp._git("pull", "origin", "master")
+        if pull.returncode != 0:
+            PlatformRasp._set_update_status("error", detail=PlatformRasp._git_error(pull))
+            return
+        new_version = PlatformRasp._git("rev-parse", "HEAD").stdout.strip()[:7]
+
+        PlatformRasp._set_update_status("installing", commits=commits)
+        if not PlatformRasp._install_requirements(project_root, use_venv):
+            PlatformRasp._set_update_status("requirements_failed", version=new_version)
+            return
+        PlatformRasp._set_update_status("finished", version=new_version, commits=commits)
 
     @staticmethod
     def shutdown():

@@ -2537,6 +2537,57 @@ function show_led_calibration(status) {
     }
 }
 
+function update_visualizer(action) {
+    clearTimeout(window.update_visualizer_timeout);
+    const xhttp = new XMLHttpRequest();
+    xhttp.timeout = 5000;
+    xhttp.onreadystatechange = function () {
+        if (this.readyState === 4 && this.status === 200) {
+            show_update_status(JSON.parse(this.responseText), action === "status");
+        }
+    };
+    // the Pi can be slow to answer while installing requirements; keep asking
+    xhttp.onerror = xhttp.ontimeout = function () {
+        if (window.update_visualizer_running) {
+            window.update_visualizer_timeout = setTimeout(() => update_visualizer("poll"), 2000);
+        }
+    };
+    xhttp.open("GET", "/api/update_visualizer?action=" + action, true);
+    xhttp.send();
+}
+
+function show_update_status(status, on_page_load) {
+    const panel = document.getElementById("update_visualizer_status");
+    const button = document.getElementById("update_visualizer_button");
+    const state = status["state"];
+    window.update_visualizer_running = ["checking", "updating", "installing"].includes(state);
+    if (!panel || !button) {
+        return;
+    }
+    button.disabled = window.update_visualizer_running;
+    button.classList.toggle("pointer-events-none", window.update_visualizer_running);
+    button.classList.toggle("animate-pulse", window.update_visualizer_running);
+
+    // after a page reload only bring back an update in progress or one waiting for a restart
+    const hidden = state === "idle" || (on_page_load && !window.update_visualizer_running && state !== "finished");
+    panel.classList.toggle("hidden", hidden);
+    panel.querySelectorAll("[data-update-state]").forEach(element => {
+        element.classList.toggle("hidden", element.dataset.updateState !== state);
+    });
+
+    let detail = status["detail"] || "";
+    if (state === "up_to_date" || state === "requirements_failed") {
+        detail = status["version"];
+    } else if (state === "finished") {
+        detail = status["version"] + (status["commits"] ? " (+" + status["commits"] + ")" : "");
+    }
+    document.getElementById("update_visualizer_detail").textContent = detail || "";
+
+    if (window.update_visualizer_running) {
+        window.update_visualizer_timeout = setTimeout(() => update_visualizer("poll"), 1000);
+    }
+}
+
 function show_left_slider(element) {
     element.value = Math.min(element.value, element.parentNode.childNodes[5].value);
     const value = (100 / (parseInt(element.max) - parseInt(element.min))) * parseInt(element.value) - (100 / (parseInt(element.max) - parseInt(element.min))) * parseInt(element.min);

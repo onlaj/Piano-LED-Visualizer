@@ -73,6 +73,7 @@ function loadAjax(subpage) {
                         initialize_homepage();
                         get_homepage_data_loop();
                         get_settings(false);
+                        update_visualizer("status");
                         break;
                     case "ledsettings":
                         populate_colormaps(["velocityrainbow_colormap","rainbow_colormap"]);
