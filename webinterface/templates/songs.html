@@ -5,7 +5,7 @@
             <label for="profile_select" class="text-sm font-semibold text-gray-600 dark:text-gray-300" data-translate="profile_label">Profile</label>
             <select id="profile_select" class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-sm text-gray-700 dark:text-gray-200 min-w-[160px]"></select>
             <input id="profile_name_input" type="text" placeholder="New profile" data-translate-placeholder="new_profile" class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded px-2 py-1 text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 w-40" />
-            <button id="create_profile_btn" class="bg-teal-500 hover:bg-teal-600 text-white text-sm font-semibold px-3 py-1 rounded-glass transition-smooth-fast hover-lift" data-translate="create_profile">Create</button>
+            <button id="create_profile_btn" class="bg-accent hover:bg-accent-600 text-gray-900 text-sm font-semibold px-3 py-1 rounded-glass transition-smooth-fast hover-lift" data-translate="create_profile">Create</button>
         </div>
         <div id="profile_message" class="text-xs text-gray-500 dark:text-gray-400"></div>
     </div>
@@ -158,7 +158,7 @@
                             rounded-glass transition-smooth-fast glass-light hover:glass appearance-none">
                 </div>
 
-                <div class="mt-1 text-base text-gray-600 dark:text-gray-400" data-translate="volume">Głośność</div>
+                <div class="mt-1 text-base text-gray-600 dark:text-gray-400" data-translate="volume">Volume</div>
                 <div class="justify-center flex">
                     <svg onclick="input = document.getElementById('metronome_volume');
                             input.value = parseInt(input.value) - 10;
@@ -360,7 +360,7 @@
                     <div class="relative">
                         <select onchange="change_setting('change_practice', this.value)" id="practice"
                                 class="h-10 block appearance-none w-full glass-light hover:glass
-                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:bg-white focus:border-gray-500">
+                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:border-gray-500">
                             <option value="0" data-translate="melody">Melody</option>
                             <option value="1" data-translate="rhythm">Rhythm</option>
                             <option value="2" data-translate="listen">Listen</option>
@@ -416,7 +416,7 @@
                     </label>
                     <div class="relative">
                         <select onchange="change_setting('change_hands', this.value)" id="hands" class="h-10 block appearance-none w-full glass-light hover:glass
-                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:bg-white focus:border-gray-500">
+                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:border-gray-500">
                             <option value="0" data-translate="both">Both</option>
                             <option value="1" data-translate="right">Right</option>
                             <option value="2" data-translate="left">Left</option>
@@ -435,7 +435,7 @@
                     </label>
                     <div class="relative">
                         <select onchange="change_setting('change_mute_hand', this.value)" id="mute_hand" class="h-10 block appearance-none w-full glass-light hover:glass
-                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:bg-white focus:border-gray-500">
+                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:border-gray-500">
                             <option value="0" data-translate="off">Off</option>
                             <option value="1" data-translate="right">Right</option>
                             <option value="2" data-translate="left">Left</option>
@@ -457,7 +457,7 @@
                     </label>
                     <div class="relative">
                         <select onchange="change_setting('change_wrong_notes', this.value)" id="wrong_notes" class="h-10 block appearance-none w-full glass-light hover:glass
-                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:bg-white focus:border-gray-500">
+                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:border-gray-500">
                             <option value="0" data-translate="disabled">Disabled</option>
                             <option value="1" data-translate="enabled">Enabled</option>
                         </select>
@@ -475,7 +475,7 @@
                     </label>
                     <div class="relative">
                         <select onchange="change_setting('change_future_notes', this.value)" id="future_notes" class="h-10 block appearance-none w-full glass-light hover:glass
-                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:bg-white focus:border-gray-500">
+                py-2 px-2 pr-8 rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:border-gray-500">
                             <option value="0" data-translate="disabled">Disabled</option>
                             <option value="1" data-translate="enabled">Enabled</option>
                         </select>
@@ -498,7 +498,7 @@
                         <input onchange="change_setting('number_of_mistakes', document.getElementById('number_of_mistakes').value)"
                                id="number_of_mistakes" name="field_name" type="number" value="0" min="0" max="255"
                                class="h-10 block appearance-none w-full glass-light hover:glass text-center
-                               rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:bg-white focus:border-gray-500">
+                               rounded-glass transition-smooth-fast leading-tight focus:outline-none focus:border-gray-500">
                     </div>
                 </div>
             </div>
@@ -745,7 +745,7 @@
                     <input onkeyup="clearTimeout(search_song);search_song =
                     setTimeout(function(){ document.getElementById('songs_page').value = 1;get_songs(); }, 1200);"
                            id="song_search"
-                           class="h-10 w-full py-2 pl-10 pr-10 text-sm rounded-glass transition-smooth-fast glass-light hover:glass focus:outline-none focus:ring-2 focus:ring-cyan-500/50 text-gray-700 dark:text-gray-200"
+                           class="h-10 w-full py-2 pl-10 pr-10 text-sm rounded-glass transition-smooth-fast glass-light hover:glass focus:outline-none focus:ring-2 focus:ring-accent/50 text-gray-700 dark:text-gray-200"
                            placeholder="Search songs..." data-translate-placeholder="search_songs">
                     <span onclick="this.previousElementSibling.value = '';
                         get_songs();" id="clear_input"

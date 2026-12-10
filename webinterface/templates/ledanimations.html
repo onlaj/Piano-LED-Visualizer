@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between mb-4 intro-y">
         <div class="flex items-center space-x-4">
             <div class="relative advanced-content">
-                <div class="absolute inset-y-0 left-0 flex items-center px-2 pointer-events-none">
+                <div class="absolute inset-y-0 left-0 z-10 flex items-center px-2 pointer-events-none">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                          stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -12,12 +12,12 @@
                 </div>
                 <select id="refresh_rate" class="block appearance-none h-8 w-32 glass-light
             px-2 pr-8 pl-8 rounded-glass leading-tight transition-smooth-fast text-sm">
-                    <option value="1">1 second</option>
-                    <option value="2">2 seconds</option>
-                    <option value="3">3 seconds</option>
-                    <option value="5">5 seconds</option>
-                    <option value="10">10 seconds</option>
-                    <option value="0">never</option>
+                    <option value="1" data-translate="refresh_1_second">1 second</option>
+                    <option value="2" data-translate="refresh_2_seconds">2 seconds</option>
+                    <option value="3" data-translate="refresh_3_seconds">3 seconds</option>
+                    <option value="5" data-translate="refresh_5_seconds">5 seconds</option>
+                    <option value="10" data-translate="refresh_10_seconds">10 seconds</option>
+                    <option value="0" data-translate="refresh_never">never</option>
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-gray-200">
                     <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -29,7 +29,7 @@
         </div>
         <div class="flex items-center space-x-4">
             <label for="modeSwitch" class="flex items-center cursor-pointer">
-                <input style="margin-top: 0px;margin-right:4px" type="checkbox" id="modeSwitch" onchange="setAdvancedMode(this.checked);">
+                <input class="w-4 h-4 mr-1 accent-accent" type="checkbox" id="modeSwitch" onchange="setAdvancedMode(this.checked);">
                 <div class="contents text-sm" data-translate="advanced_mode">Advanced mode</div>
             </label>
         </div>

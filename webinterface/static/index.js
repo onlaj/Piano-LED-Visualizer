@@ -67,7 +67,9 @@ function loadAjax(subpage) {
                     mainElement.classList.add("show");
                 }, 100);
                 remove_page_indicators();
-                document.getElementById(subpage).classList.add("glass-light");
+                const navLink = document.getElementById(subpage);
+                navLink.classList.add("nav-active");
+                navLink.setAttribute("aria-current", "page");
                 switch (subpage) {
                     case "home":
                         initialize_homepage();

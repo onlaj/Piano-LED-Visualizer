@@ -69,7 +69,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                         </svg>
-                        <input class="flex-1 min-w-0 glass-light pointer-events-none text-left song_name truncate text-sm font-semibold text-gray-800 dark:text-gray-200 bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-cyan-500/50 rounded px-2 py-1"
+                        <input class="flex-1 min-w-0 glass-light pointer-events-none text-left song_name truncate text-sm font-semibold text-gray-800 dark:text-gray-200 bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-accent/50 rounded px-2 py-1"
                                type="text"
                                value="{{key}}">
                         <div class="hidden song_name_actions flex items-center space-x-1">
@@ -149,7 +149,7 @@
                  }, false);"
                         class="p-2 glass-light hover:glass rounded-glass transition-smooth-fast cursor-pointer group"
                         title="Play" data-translate-title="play">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 dark:text-gray-400 group-hover:text-cyan-500 transition-colors" fill="none" viewBox="0 0 24 24"
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 dark:text-gray-400 group-hover:text-accent transition-colors" fill="none" viewBox="0 0 24 24"
                          stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
@@ -224,7 +224,7 @@
         </label>
         <div class="relative">
             <select onchange="get_songs();" id="songs_per_page" class="block appearance-none h-10 glass-light
-                    py-2 px-4 pr-8 rounded-glass leading-tight transition-smooth-fast text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-cyan-500/50">
+                    py-2 px-4 pr-8 rounded-glass leading-tight transition-smooth-fast text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-accent/50">
                 <option value="10">10</option>
                 <option value="20">20</option>
                 <option value="50">50</option>
@@ -259,7 +259,7 @@
         </button>
         <div class="flex items-center space-x-2 px-3">
             <input onchange="get_songs();" id="songs_page"
-                   class="text-center h-10 w-12 py-2 rounded-glass glass-light appearance-none text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                   class="text-center h-10 w-12 py-2 rounded-glass glass-light appearance-none text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-accent/50"
                    type="number" value="{{page + 1}}" min="1" max="{{max_page}}">
             <span class="text-gray-600 dark:text-gray-400">/</span>
             <input class="text-center h-10 w-12 py-2 rounded-glass glass-light appearance-none text-sm text-gray-700 dark:text-gray-200"

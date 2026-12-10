@@ -1,7 +1,7 @@
 const colors = require('tailwindcss/colors');
 
 module.exports = {
-  content: ['./templates/*.html', './static/*.{html,js}'],
+  content: ['./templates/*.html', './static/*.{html,js}', './static/js/*.js'],
   safelist: [
     'animate-spin',
     'top-1/2',
@@ -17,11 +17,18 @@ module.exports = {
         // Build your palette here
         transparent: 'transparent',
         current: 'currentColor',
+        white: colors.white,
+        black: colors.black,
         gray: colors.zinc,
         red: colors.red,
         green: colors.emerald,
         blue: colors.sky,
         yellow: colors.amber,
+        accent: {
+          DEFAULT: '#0ed3cf',
+          300: '#5eead4',
+          600: '#0b9e9b',
+        },
       }
     },
   variants: {

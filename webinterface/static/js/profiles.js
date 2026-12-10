@@ -30,8 +30,8 @@
         function showMsg(text, isError=false){
             if(!msgEl) return;
             msgEl.textContent = text || '';
-            msgEl.classList.remove('text-red-400','text-teal-400');
-            msgEl.classList.add(isError ? 'text-red-400' : 'text-teal-400');
+            msgEl.classList.remove('text-red-400','text-accent-600','dark:text-accent');
+            msgEl.classList.add(...(isError ? ['text-red-400'] : ['text-accent-600','dark:text-accent']));
         }
 
         function selectProfile(id, name){
@@ -290,8 +290,8 @@
     function showMsg(text, isError=false){
         if(!state.msgEl) return;
         state.msgEl.textContent = text || '';
-        state.msgEl.classList.remove('text-red-400','text-teal-400');
-        state.msgEl.classList.add(isError ? 'text-red-400' : 'text-teal-400');
+        state.msgEl.classList.remove('text-red-400','text-accent-600','dark:text-accent');
+        state.msgEl.classList.add(...(isError ? ['text-red-400'] : ['text-accent-600','dark:text-accent']));
     }
 
     function loadProfiles(){

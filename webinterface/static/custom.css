@@ -807,8 +807,37 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 /* Card Glassmorphism */
 .bg-gray-200,
-.dark .bg-gray-700 {
-    transition: all 0.3s ease;
+/* Sidebar navigation */
+.nav-link {
+    cursor: pointer;
+}
+
+.nav-link:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.dark .nav-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-link.nav-active {
+    background: rgba(14, 211, 207, 0.14);
+    color: #0f766e;
+    font-weight: 600;
+}
+
+.dark .nav-link.nav-active {
+    color: #5eead4;
+}
+
+/* Visible focus for keyboard users */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid rgba(14, 211, 207, 0.6);
+    outline-offset: 2px;
 }
 
 /* Refined Border Radius */
@@ -1108,12 +1137,6 @@ canvas {
 /* Improved spacing for control sections */
 .space-y-3 > * + * {
     margin-top: 0.75rem;
-}
-
-/* Better visual hierarchy for section headers */
-.font-semibold.text-sm {
-    font-weight: 600;
-    font-size: 0.875rem;
 }
 
 /* Smooth transitions for collapsible content */

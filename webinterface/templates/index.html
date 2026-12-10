@@ -282,12 +282,12 @@
             </div>
             <!-- Sidebar links -->
             <nav class="flex-1 overflow-auto hover:overflow-y-auto">
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('home')" class="p-2 overflow-hidden">
-                    <li>
+                <ul class="p-2 space-y-1 overflow-hidden">
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('home')">
                         <a
                                 href="#"
                                 id="home"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
@@ -303,15 +303,11 @@
                             </span>
                         </a>
                     </li>
-                </ul>
-
-
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('ledsettings')" class="p-2 overflow-hidden">
-                    <li>
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('ledsettings')">
                         <a
                                 onclick="history.pushState({}, '', '#ledsettings')"
                                 id="ledsettings"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
@@ -328,14 +324,11 @@
                             </span>
                         </a>
                     </li>
-                </ul>
-
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('songs')" class="p-2 overflow-hidden">
-                    <li>
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('songs')">
                         <a
                                 onclick="history.pushState({}, '', '#songs')"
                                 id="songs"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
@@ -350,36 +343,30 @@
                             </span>
                         </a>
                     </li>
-                </ul>
-
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('sequences')" class="p-2 overflow-hidden">
-                    <li>
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('sequences')">
                         <a
                                 onclick="history.pushState({}, '', '#sequences')"
                                 id="sequences"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 64 64"
                          stroke="currentColor">
-                        <path fill="none" stroke-miterlimit="10" stroke-width="4"
+                        <path fill="none" stroke-miterlimit="10" stroke-width="5.3"
                               d="M8 8h16v16H8zM40 40h16v16H40zM56 28l-8 8-8-8M8 36l8-8 8 8"/>
-                        <path fill="none" stroke-miterlimit="10" stroke-width="4" d="M40 48H16V28M24 16h24v20"/></svg>
+                        <path fill="none" stroke-miterlimit="10" stroke-width="5.3" d="M40 48H16V28M24 16h24v20"/></svg>
                 </span>
                             <span :class="{ 'lg:hidden': !isSidebarOpen }" data-translate="sequences">
                                 Sequences
                             </span>
                         </a>
                     </li>
-                </ul>
-
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('practice')" class="p-2 overflow-hidden">
-                    <li>
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('practice')">
                         <a
                                 onclick="history.pushState({}, '', '#practice')"
                                 id="practice"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
@@ -392,21 +379,15 @@
                             </span>
                         </a>
                     </li>
-                </ul>
-
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('ports')" class="p-2 overflow-hidden">
-                    <li>
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('ports')">
                         <a
                                 onclick="history.pushState({}, '', '#ports')"
                                 id="ports"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
-                    <svg class="transition duration-300 fill-current text-gray-800 dark:text-gray-200"
-                         xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                         style="-ms-transform:rotate(360deg);-webkit-transform:rotate(360deg)"
-                         transform="rotate(360)"><path d="M12 2a10 10 0 0110 10 10 10 0 01-10 10A10 10 0 012 12 10
+                    <svg class="h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0110 10 10 10 0 01-10 10A10 10 0 012 12 10
                          10 0 0112 2m8.2 10c0-3.8-2.6-7-6.2-8v2h-4V4a8.2 8.2 0 00-6.2 8 8.2 8.2 0 008.2 8.2 8.2 8.2
                          0 008.2-8.2M7 10.6A1.4 1.4 0 018.4 12 1.4 1.4 0 017 13.4a1.4 1.4 0 010-2.8m10 0a1.4 1.4 0
                          011.4 1.4 1.4 1.4 0 01-1.4 1.4 1.4 1.4 0 01-1.4-1.4 1.4 1.4 0 011.4-1.4m-8.6 3.7a1.4 1.4 0
@@ -420,15 +401,11 @@
                             </span>
                         </a>
                     </li>
-                </ul>
-
-
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('ledanimations')" class="p-2 overflow-hidden">
-                    <li>
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('ledanimations')">
                         <a
                                 onclick="history.pushState({}, '', '#ledanimations')"
                                 id="ledanimations"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
@@ -443,18 +420,15 @@
                             </span>
                         </a>
                     </li>
-                </ul>
-
-                <ul @click="closeSidebarMenu()" onclick="loadAjax('network')" class="p-2 overflow-hidden">
-                    <li>
+                    <li @click="closeSidebarMenu()" onclick="loadAjax('network')">
                         <a
                                 onclick="history.pushState({}, '', '#network')"
                                 id="network"
-                                class="flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast hover:glass-light hover:shadow-glass"
+                                class="nav-link flex items-center p-2 space-x-2 rounded-glass-sm transition-smooth-fast"
                                 :class="{'justify-center': !isSidebarOpen}"
                         >
                 <span>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                          stroke="currentColor" class="w-6 h-6">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808
                       13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"/>
@@ -471,7 +445,7 @@
             <!-- Sidebar footer -->
             <div class="flex-shrink-0 p-2 max-h-20">
                 <button id="toggle_midi_mode_sidebar" class="flex items-center justify-center w-full px-4 py-2 space-x-1 font-medium
-              tracking-wider uppercase glass hover:glass-light rounded-glass transition-smooth-fast focus:outline-none focus:ring-2 focus:ring-cyan-500/50">
+              tracking-wider uppercase glass hover:glass-light rounded-glass transition-smooth-fast focus:outline-none focus:ring-2 focus:ring-accent/50">
                 <span class="flex">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                        stroke="currentColor">
@@ -511,10 +485,10 @@
                             </svg>
                         </button>
                     </div>
-                    <div class="flex">
-                        <div class="w-12 h-8 absolute inline-block text-left">
-                            <button id="lang-dropdown" type="button"
-                                    class="w-12 h-8  mr-8 absolute inline-block text-left right-0">
+                    <div class="flex items-center">
+                        <div class="relative mr-4">
+                            <button id="lang-dropdown" type="button" aria-haspopup="true" aria-expanded="false"
+                                    aria-label="Language" class="flex items-center p-1 rounded-md">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                      stroke-width="1.5"
                                      stroke="currentColor" class="w-6 h-6">
@@ -522,45 +496,45 @@
                                           d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802"></path>
                                 </svg>
                             </button>
-                            <div style="top: 25px" id="dropdown-content"
-                                 class="z-50 origin-top-right absolute right-0 w-28 h-80 overflow-auto rounded-md shadow-lg bg-gray-200 dark:bg-gray-600 ring-1 ring-gray-700 ring-opacity-5 text-gray-600 dark:text-gray-200">
+                            <div id="dropdown-content"
+                                 class="z-50 origin-top-right absolute right-0 top-full mt-2 w-max max-h-80 overflow-auto rounded-md shadow-lg bg-gray-200 dark:bg-gray-600 ring-1 ring-gray-700 ring-opacity-5 text-gray-600 dark:text-gray-200">
                                 <div class="py-1" role="menu" aria-orientation="vertical"
                                      aria-labelledby="lang-dropdown">
                                     <a id="en" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">English</a>
                                     <a id="he" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">עברית</a>
                                     <a id="ar" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">العربية (AI translation)</a>                                        
                                     <a id="pl" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">Polski</a>
                                     <a id="de" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">Deutsch (AI translation)</a>
                                     <a id="fr" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">Français (AI translation)</a>
                                     <a id="es" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">Español (AI translation)</a>
                                     <a id="zh" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">汉语 (简化字) (AI translation)</a>
                                     <a id="hi" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">हिन्दी (AI translation)</a>
                                     <a id="pt" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">Português (AI translation)</a>
                                     <a id="ja" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">日本語 (AI translation)</a>
                                     <a id="ko" href="#"
-                                       class="block px-3 py-2 text-sm text-white hover:bg-gray-700 hover:text-gray-200"
+                                       class="block px-3 py-2 text-sm text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-700"
                                        role="menuitem">한국어 (AI translation)</a>                                                                          
                                 </div>
                             </div>
@@ -609,7 +583,7 @@
         <div class="text-sm">
             Made by
             <a
-                    class="text-blue-600 dark:text-cyan-400 underline hover:text-blue-700 dark:hover:text-cyan-300 transition-colors"
+                    class="text-blue-600 dark:text-accent underline hover:text-blue-700 dark:hover:text-accent-300 transition-colors"
                     href="https://github.com/onlaj/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -817,9 +791,21 @@
     // Hide the dropdown content by default
     content.classList.add("hidden");
 
+    function set_language_menu_open(open) {
+        content.classList.toggle("hidden", !open);
+        dropdown.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
     // Show the dropdown content when the button is clicked
     dropdown.addEventListener("click", function () {
-        content.classList.toggle("hidden");
+        set_language_menu_open(content.classList.contains("hidden"));
+    });
+
+    // Close the dropdown when clicking outside of it
+    document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target) && !content.contains(event.target)) {
+            set_language_menu_open(false);
+        }
     });
 
     // Add event listener to each language link
@@ -830,7 +816,7 @@
             let lang = this.id;
             setCookie("lang", lang, 365);
             translateStaticContent();
-            content.classList.toggle("hidden");
+            set_language_menu_open(false);
         });
     }
 

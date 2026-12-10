@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between mb-4 intro-y">
         <div class="flex items-center space-x-4">
             <div class="relative advanced-content">
-                <div class="absolute inset-y-0 left-0 flex items-center px-2 pointer-events-none">
+                <div class="absolute inset-y-0 left-0 z-10 flex items-center px-2 pointer-events-none">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                          stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -12,12 +12,12 @@
                 </div>
                 <select id="refresh_rate" class="block appearance-none h-8 w-32 glass-light
             px-2 pr-8 pl-8 rounded-glass leading-tight transition-smooth-fast text-sm">
-                    <option value="1">1 second</option>
-                    <option value="2">2 seconds</option>
-                    <option value="3">3 seconds</option>
-                    <option value="5">5 seconds</option>
-                    <option value="10">10 seconds</option>
-                    <option value="0">never</option>
+                    <option value="1" data-translate="refresh_1_second">1 second</option>
+                    <option value="2" data-translate="refresh_2_seconds">2 seconds</option>
+                    <option value="3" data-translate="refresh_3_seconds">3 seconds</option>
+                    <option value="5" data-translate="refresh_5_seconds">5 seconds</option>
+                    <option value="10" data-translate="refresh_10_seconds">10 seconds</option>
+                    <option value="0" data-translate="refresh_never">never</option>
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-gray-200">
                     <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -29,7 +29,7 @@
         </div>
         <div class="flex items-center space-x-4">
             <label for="modeSwitch" class="flex items-center cursor-pointer">
-                <input style="margin-top: 0px;margin-right:4px" type="checkbox" id="modeSwitch" onchange="setAdvancedMode(this.checked);">
+                <input class="w-4 h-4 mr-1 accent-accent" type="checkbox" id="modeSwitch" onchange="setAdvancedMode(this.checked);">
                 <div class="contents text-sm" data-translate="advanced_mode">Advanced mode</div>
             </label>
         </div>
@@ -38,7 +38,7 @@
     <!-- Priority Stats: CPU and LED FPS with Charts -->
     <div class="grid grid-cols-12 gap-6 mb-6">
         <!-- CPU Usage Card with Chart -->
-        <a class="glass shadow-glass-lg rounded-glass hover-lift col-span-12
+        <div class="glass shadow-glass-lg rounded-glass col-span-12
         sm:col-span-6 xl:col-span-6 intro-y transition-smooth relative overflow-hidden m-1">
             <canvas id="cpu_chart" class="absolute inset-0 w-full h-full opacity-20"></canvas>
             <div class="relative z-10 p-3">
@@ -66,9 +66,9 @@
                     <div class="mt-1 text-sm text-gray-600 dark:text-gray-400">(<span id="cpu_count"></span> CPU)</div>
                 </div>
             </div>
-        </a>
+        </div>
         <!-- LED FPS Card with Chart -->
-        <a class="glass shadow-glass-lg rounded-glass hover-lift col-span-12
+        <div class="glass shadow-glass-lg rounded-glass col-span-12
         sm:col-span-6 xl:col-span-6 intro-y transition-smooth relative overflow-hidden m-1">
             <canvas id="led_fps_chart" class="absolute inset-0 w-full h-full opacity-20"></canvas>
             <div class="relative z-10 p-3">
@@ -85,15 +85,15 @@
                 </div>
                 <div>
                     <div id="led_fps_div" class="text-6xl font-bold leading-tight"><span id='led_fps'>--.--</span></div>
-                    <div class="mt-1 text-sm text-gray-600 dark:text-gray-400">Frames per second</div>
+                    <div class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-translate="frames_per_second">Frames per second</div>
                 </div>
             </div>
-        </a>
+        </div>
     </div>
 
     <!-- Secondary Stats: Compact -->
     <div id="secondary_stats_grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-        <a class="glass shadow-glass-lg rounded-glass hover-lift intro-y transition-smooth m-1">
+        <div class="glass shadow-glass-lg rounded-glass intro-y transition-smooth m-1">
             <div class="p-3">
                 <div class="flex justify-between items-center mb-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
@@ -111,8 +111,8 @@
                     <div data-translate="ram_usage">RAM Usage</div>
                 </div>
             </div>
-        </a>
-        <a class="glass shadow-glass-lg rounded-glass hover-lift intro-y transition-smooth m-1">
+        </div>
+        <div class="glass shadow-glass-lg rounded-glass intro-y transition-smooth m-1">
             <div class="p-3">
                 <div class="flex justify-between items-center mb-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
@@ -129,8 +129,8 @@
                     <div data-translate="disk_usage">Disk Usage</div>
                 </div>
             </div>
-        </a>
-        <a class="glass shadow-glass-lg rounded-glass hover-lift intro-y transition-smooth m-1">
+        </div>
+        <div class="glass shadow-glass-lg rounded-glass intro-y transition-smooth m-1">
             <div class="p-3">
                 <div class="flex justify-between items-center mb-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
@@ -160,8 +160,8 @@
                     <div data-translate="bandwidth_usage">Bandwidth Usage</div>
                 </div>
             </div>
-        </a>
-        <a class="advanced-content glass shadow-glass-lg rounded-glass hover-lift intro-y transition-smooth m-1">
+        </div>
+        <div class="advanced-content glass shadow-glass-lg rounded-glass intro-y transition-smooth m-1">
             <div class="p-3">
                 <div class="flex justify-between items-center mb-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
@@ -181,7 +181,7 @@
                     <div data-translate="process_cpu_usage">Process CPU usage</div>
                 </div>
             </div>
-        </a>
+        </div>
     </div>
 
     <!-- Control Panels: Sections -->
