@@ -119,6 +119,30 @@ class TestMainLoopWait(unittest.TestCase):
         self.assertLess(started[1] - started[0], 0.2)
         self.assertGreaterEqual(started[2] - started[1], 0.25)
 
+    def test_active_wait_returns_when_piano_is_played(self):
+        def on_pass(n, event):
+            if n == 1:
+                threading.Timer(0.02, event.set).start()
+
+        started = self.run_loop(0.09, 1, on_pass)
+        self.assertLess(started[1] - started[0], 0.07)
+
+    def test_active_wait_keeps_frame_delay_without_activity(self):
+        started = self.run_loop(0.05, 3)
+        for earlier, later in zip(started, started[1:]):
+            self.assertGreaterEqual(later - earlier, 0.045)
+
+    def test_active_wait_is_not_cut_short_by_activity_already_handled(self):
+        # the event is cleared after each wait, so it cannot make the loop spin
+        def on_pass(n, event):
+            if n == 1:
+                event.set()
+
+        started = self.run_loop(0.05, 4, on_pass)
+        self.assertLess(started[1] - started[0], 0.03)
+        for earlier, later in zip(started[1:], started[2:]):
+            self.assertGreaterEqual(later - earlier, 0.045)
+
 
 class TestScreensaverWait(unittest.TestCase):
     def test_does_not_spin_when_activity_leaves_no_queued_notes(self):
