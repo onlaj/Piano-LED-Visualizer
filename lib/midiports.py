@@ -1,8 +1,9 @@
 import mido
 import queue
+import re
 import time
 import threading
-from collections import deque
+from collections import deque, namedtuple
 from lib.learning_router import TO_LEDS, TO_PIANO, LearningRouter
 from lib.log_setup import logger
 
@@ -89,7 +90,130 @@ def _close_port(port):
         pass
 
 
+# Detecting an input that ALSA silently disconnected
+#
+# Deleting an ALSA port also deletes every subscription to it. rtpmidid
+# deletes and re-creates its ports whenever the network peer is announced
+# again, and the new port can be back within a second under the same name
+# and the same client:port number. Our input is then still open, its name
+# still matches, but nothing reaches it any more. Port names can't tell
+# these cases apart, so we read the subscriptions from ALSA's client list.
+# To find our own client in that list we give it a name of our own.
+
+ALSA_SEQ_CLIENTS_PATH = "/proc/asound/seq/clients"
+
+SUBSCRIPTION_CONNECTED = "connected"
+SUBSCRIPTION_LOST = "lost"
+SUBSCRIPTION_UNKNOWN = "unknown"
+
+MONITOR_INTERVAL = 3  # seconds between auto_reconnect_loop checks
+SUBSCRIPTION_RETRY_MAX = 60  # longest wait between reopens that don't help
+
+# ports: {port number: set of (client, port) addresses it receives from}
+AlsaClient = namedtuple("AlsaClient", "name ports")
+
+_CLIENT_LINE = re.compile(r'^Client\s+(\d+)\s*:\s*"(.*)"')
+_PORT_LINE = re.compile(r"^\s+Port\s+(\d+)\s*:")
+_CONNECTED_FROM_LINE = re.compile(r"^\s+Connected From:(.*)$")
+_ADDRESS = re.compile(r"(\d+):(\d+)")
+_ADDRESS_FLAGS = re.compile(r"\[[^\]]*\]")  # timestamping "[r:0]" or "[t:1]", exclusive "[ex]"
+_TRAILING_ADDRESS = re.compile(r"\s(\d+):(\d+)$")
+
+
+def _port_address(port_name):
+    """Return (client, port) from the trailing "client:port" of a port name.
+
+    mido lists ALSA ports as "<client>:<port name> <client id>:<port id>".
+    Returns None for names without that suffix.
+    """
+    if not port_name:
+        return None
+    match = _TRAILING_ADDRESS.search(port_name.rstrip())
+    if not match:
+        return None
+    return int(match.group(1)), int(match.group(2))
+
+
+def _parse_alsa_clients(text):
+    """Parse ALSA's sequencer client list into {client id: AlsaClient}.
+
+    Keeps only what the subscription check needs: client names, their
+    ports, and the senders each port receives from ("Connected From").
+    Lines it doesn't know are skipped.
+    """
+    clients = {}
+    ports = None
+    senders = None
+    for line in text.splitlines():
+        match = _CLIENT_LINE.match(line)
+        if match:
+            ports = {}
+            senders = None
+            clients[int(match.group(1))] = AlsaClient(match.group(2), ports)
+            continue
+        match = _PORT_LINE.match(line)
+        if match and ports is not None:
+            senders = set()
+            ports[int(match.group(1))] = senders
+            continue
+        match = _CONNECTED_FROM_LINE.match(line)
+        if match and senders is not None:
+            addresses = _ADDRESS_FLAGS.sub("", match.group(1))
+            senders.update((int(c), int(p)) for c, p in _ADDRESS.findall(addresses))
+    return clients
+
+
+def _read_alsa_clients(path=ALSA_SEQ_CLIENTS_PATH):
+    """Read ALSA's client list; None if unavailable (no ALSA sequencer, not Linux)."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return _parse_alsa_clients(f.read())
+    except OSError:
+        return None
+
+
+def _name_alsa_client(port, name):
+    """Name the ALSA client behind an rtmidi port so we can find it later."""
+    try:
+        port._rt.set_client_name(name)
+    except Exception as e:
+        # the subscription check then reports unknown for this port
+        logger.debug(f"Can't name MIDI client {name!r}: {e}")
+
+
+def _input_subscription_state(port, port_name, client_name):
+    """Whether ALSA still delivers port_name to our input named client_name.
+
+    Returns SUBSCRIPTION_CONNECTED or SUBSCRIPTION_LOST, or
+    SUBSCRIPTION_UNKNOWN when it can't tell: the input isn't open, the
+    client list can't be read, the source port isn't listed (it's gone, which
+    the port name checks handle), or our client isn't found exactly once.
+    Callers treat unknown like connected, so without ALSA nothing changes.
+    """
+    if port is None or getattr(port, "closed", True):
+        return SUBSCRIPTION_UNKNOWN
+    source = _port_address(port_name)
+    if source is None:
+        return SUBSCRIPTION_UNKNOWN
+    clients = _read_alsa_clients()
+    if not clients:
+        return SUBSCRIPTION_UNKNOWN
+    source_client = clients.get(source[0])
+    if source_client is None or source[1] not in source_client.ports:
+        return SUBSCRIPTION_UNKNOWN
+    ours = [client for client in clients.values() if client.name == client_name]
+    if len(ours) != 1:
+        return SUBSCRIPTION_UNKNOWN
+    if any(source in senders for senders in ours[0].ports.values()):
+        return SUBSCRIPTION_CONNECTED
+    return SUBSCRIPTION_LOST
+
+
 class MidiPorts:
+    # ALSA client names of our inputs, see _input_subscription_state
+    piano_input_client_name = "Piano LED Visualizer piano"
+    computer_input_client_name = "Piano LED Visualizer computer"
+
     def __init__(self, usersettings):
         self.usersettings = usersettings
         # queue items: (msg, timestamp, source)
@@ -112,6 +236,9 @@ class MidiPorts:
         self.midipending = None
         self.midi_monitor_thread = None
         self.monitor_running = False
+        # role -> (failed reopens in a row, time of the next allowed reopen)
+        self._subscription_backoff = {}
+        self.lost_subscription_reopens = 0
         self.menu = None
         self.portname = "piano"
 
@@ -243,6 +370,7 @@ class MidiPorts:
                 self.computer_in = mido.open_input(
                     resolved_in, callback=lambda msg: self.route_midi_message(msg, "computer")
                 )
+                _name_alsa_client(self.computer_in, self.computer_input_client_name)
                 logger.info("Computer input loaded: " + resolved_in)
             except Exception as e:
                 logger.info("Can't load computer input '{}': {}".format(resolved_in, e))
@@ -273,6 +401,7 @@ class MidiPorts:
             new_in = mido.open_input(
                 resolved, callback=lambda msg: self.route_midi_message(msg, "piano")
             )
+            _name_alsa_client(new_in, self.piano_input_client_name)
             old = self.piano_in
             self.piano_in = new_in
             self.piano_in_name = resolved
@@ -490,16 +619,8 @@ class MidiPorts:
             return None
 
         parts = port_string.split()
-        if len(parts) > 1:
-            last_part = parts[-1]
-            if ":" in last_part:
-                try:
-                    client, port = last_part.split(":")
-                    int(client)
-                    int(port)
-                    return " ".join(parts[:-1])
-                except (ValueError, IndexError):
-                    pass
+        if len(parts) > 1 and _port_address(port_string) is not None:
+            return " ".join(parts[:-1])
 
         if parts:
             last_part = parts[-1]
@@ -616,10 +737,12 @@ class MidiPorts:
             pass
 
     def _piano_input_healthy(self):
-        """Whether the open piano input is still the port a reopen would pick.
+        """Whether the open piano input is the port a reopen would pick, and
+        still receives from it.
 
         Reopening closes the old input while its callback may be running, so
-        reconnect_ports() skips it unless the port is gone or renumbered.
+        reconnect_ports() skips it unless the port is gone, renumbered, or
+        ALSA dropped our subscription to it (see _input_subscription_state).
         """
         try:
             if self.piano_in is None or getattr(self.piano_in, "closed", True):
@@ -632,10 +755,63 @@ class MidiPorts:
             if resolved is None:
                 # nothing configured, or the configured port is missing and
                 # a fallback is open: keep it while it is still listed
-                return self.piano_in_name in input_names
-            return resolved == self.piano_in_name
+                expected = self.piano_in_name in input_names
+            else:
+                expected = resolved == self.piano_in_name
+            return expected and self._subscription_state("piano") != SUBSCRIPTION_LOST
         except Exception:
             return False
+
+    def _subscription_state(self, role):
+        """_input_subscription_state of the "piano" or "computer" input."""
+        if role == "piano":
+            return _input_subscription_state(
+                self.piano_in, self.piano_in_name, self.piano_input_client_name
+            )
+        port = self.computer_in
+        return _input_subscription_state(
+            port, getattr(port, "name", None), self.computer_input_client_name
+        )
+
+    def _reopen_if_subscription_lost(self, role):
+        """Reopen the piano or computer ports if ALSA dropped our input's
+        subscription. Returns True if it reopened.
+
+        While reopening doesn't help, the wait between attempts doubles up to
+        SUBSCRIPTION_RETRY_MAX, so the monitor doesn't reopen and log every
+        few seconds forever.
+        """
+        state = self._subscription_state(role)
+        if state == SUBSCRIPTION_CONNECTED:
+            self._subscription_backoff.pop(role, None)
+        if state != SUBSCRIPTION_LOST:
+            return False
+
+        failures, retry_at = self._subscription_backoff.get(role, (0, 0.0))
+        now = time.monotonic()
+        if now < retry_at:
+            return False
+        # the first reopen is immediate, later ones wait 3, 6, 12 ... 60 s
+        delay = min(SUBSCRIPTION_RETRY_MAX, MONITOR_INTERVAL * 2 ** failures)
+        self._subscription_backoff[role] = (failures + 1, now + delay)
+        self.lost_subscription_reopens += 1
+
+        if role == "piano":
+            name, reopen = self.piano_in_name, self.open_piano_ports
+        else:
+            name = getattr(self.computer_in, "name", None)
+            reopen = self.open_computer_ports
+        label = role.capitalize()
+        logger.warning(
+            f"{label} input {name} no longer receives anything: ALSA dropped "
+            "its connection, most likely because the port was removed and "
+            "re-created under the same name. Reopening."
+        )
+        try:
+            reopen()
+        except Exception as e:
+            logger.info(f"{label} reconnect raised: {e}")
+        return True
 
     def reconnect_ports(self):
         if not self._piano_input_healthy():
@@ -918,6 +1094,9 @@ class MidiPorts:
                         self.open_piano_ports()
                     except Exception as e:
                         logger.info("Piano reconnect raised: {}".format(e))
+                else:
+                    # same name and number, but maybe no longer connected
+                    self._reopen_if_subscription_lost("piano")
 
                 if computer_restored:
                     logger.info("Computer MIDI port restored. Reopening computer ports.")
@@ -925,10 +1104,12 @@ class MidiPorts:
                         self.open_computer_ports()
                     except Exception as e:
                         logger.info("Computer reconnect raised: {}".format(e))
+                else:
+                    self._reopen_if_subscription_lost("computer")
 
                 last_piano_present = piano_present
                 last_computer_present = computer_present
-                time.sleep(3)
+                time.sleep(MONITOR_INTERVAL)
             except Exception as e:
                 logger.info("auto_reconnect_loop error: {}".format(e))
                 time.sleep(5)
