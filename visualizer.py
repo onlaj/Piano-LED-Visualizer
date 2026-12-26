@@ -171,12 +171,11 @@ class VisualizerApp:
                 # In IDLE with no activity, set FPS to reflect actual state
                 ledstrip.current_fps = 1.0 / max(sleep_interval, 0.001) if sleep_interval > 0 else 0
 
-            # Dynamic delay based on system state; the long idle delay is cut
-            # short when the piano is played
-            if sleep_interval > 0.1:
-                midiports.midi_activity_event.wait(timeout=sleep_interval)
-            else:
-                time.sleep(sleep_interval)
+            # Dynamic delay based on system state, cut short when the piano is
+            # played. The event is cleared before the next pass takes the notes
+            # from the queue, and notes are queued before the event is set, so
+            # a note is never left waiting for the next timeout.
+            midiports.midi_activity_event.wait(timeout=sleep_interval)
             midiports.midi_activity_event.clear()
 
     def update_fps_stats(self):
