@@ -193,8 +193,11 @@ class AnimationRegistry:
         
         # Start animation in thread
         import threading
-        menu.t = threading.Thread(target=info.function, args=args)
-        menu.t.start()
+        thread = threading.Thread(target=info.function, args=args)
+        menu.t = thread
+        if is_idle:
+            menu.idle_animation_thread = thread
+        thread.start()
         
         return True
 

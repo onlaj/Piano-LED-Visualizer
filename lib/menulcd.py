@@ -56,6 +56,7 @@ class MenuLCD:
         self.current_choice = None
         self.draw = None
         self.t = None
+        self.idle_animation_thread = None
         self.usersettings = usersettings
         self.ledsettings = ledsettings
         self.ledstrip = ledstrip

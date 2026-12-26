@@ -341,6 +341,11 @@ def manage_idle_animation(ledstrip, ledsettings, menu, midiports, state_manager=
     # Start animation if not already running
     if menu.is_idle_animation_running:
         return
+
+    # The flag alone is not enough: a starting animation clears it for a moment
+    # in stop_animations(), so also check the thread
+    if menu.idle_animation_thread is not None and menu.idle_animation_thread.is_alive():
+        return
     
     # Get animation name (handle backward compatibility with old format)
     animation_name = menu.led_animation

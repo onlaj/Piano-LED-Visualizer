@@ -49,6 +49,13 @@ class LazyColormapTest(unittest.TestCase):
         call_with_timeout(cmap.ensure_colormap_generated, "Rainbow", 2.0)
         self.assertNotEqual(list(cmap.colormaps["Rainbow"]), before)
 
+    def test_multicolor_update_keeps_gamma_for_other_colormaps(self):
+        cmap.generate_colormaps(cmap.gradients, 2.2, ["Rainbow"])
+        self.addCleanup(cmap.generate_colormaps, cmap.gradients, 1.0, ["Rainbow"])
+        cmap.update_multicolor([[20, 108]], [[255, 0, 0]])
+        lut = call_with_timeout(cmap.colormaps.__getitem__, "Pastel")
+        self.assertEqual(lut, cmap.gradient_to_cmaplut(cmap.gradients["Pastel"], 2.2))
+
     def test_rainbow_mode_note_on_with_not_generated_colormap(self):
         settings = SimpleNamespace(rainbow_offset=0, rainbow_scale=100, rainbow_timeshift=0,
                                    rainbow_colormap="Pastel")

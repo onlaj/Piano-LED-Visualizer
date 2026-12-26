@@ -134,7 +134,7 @@ def gradient_to_cmaplut(gradient, gamma=1, entries=256, int_table=True):
 
 def update_colormap(name, gamma):
     """Generate a colormap from its gradient. Thread-safe."""
-    global colormaps, colormaps_preview, gradients, _current_gamma
+    global colormaps, colormaps_preview, gradients
 
     try:
         if name not in gradients:
@@ -145,7 +145,6 @@ def update_colormap(name, gamma):
             # Store directly in the underlying dict
             dict.__setitem__(colormaps, name, gradient_to_cmaplut(gradients[name], gamma))
             colormaps_preview[name] = gradient_to_cmaplut(gradients[name], 2.2, 64)
-            _current_gamma = gamma
     except Exception as e:
         logger.warning(f"Loading colormap {name} failed: {e}")
 
@@ -163,6 +162,7 @@ def ensure_colormap_generated(name, gamma=None):
             update_colormap(name, gamma)
         elif gamma != _current_gamma:
             # Regenerate if gamma changed
+            _current_gamma = gamma
             update_colormap(name, gamma)
 
 
