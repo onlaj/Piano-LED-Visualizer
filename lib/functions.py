@@ -386,8 +386,6 @@ def manage_idle_animation(ledstrip, ledsettings, menu, midiports, state_manager=
                         is_idle=True
                     )
                     break
-    
-    time.sleep(1)
 
 
 def screensaver(menu, midiports, saving, ledstrip, ledsettings, state_manager=None):

@@ -2,12 +2,12 @@ import numpy as np
 import os
 import glob
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from threading import Lock
+from threading import RLock
 from lib.log_setup import logger
 
 # Global state for lazy loading
 _current_gamma = 1.0
-_colormaps_lock = Lock()
+_colormaps_lock = RLock()
 
 # Lazy-loading wrapper for colormaps dict
 class _LazyColormapDict(dict):
