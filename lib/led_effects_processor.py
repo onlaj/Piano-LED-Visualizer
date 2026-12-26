@@ -54,7 +54,8 @@ class LEDEffectsProcessor:
                 else:
                     speed = self.ledsettings.fadingspeed
 
-                decrease_amount = int((event_loop_time / float(speed / 1000)) * 1000)
+                # not rounded: short passes would round down to no fading at all
+                decrease_amount = (event_loop_time / float(speed / 1000)) * 1000
                 self.ledstrip.keylist[n] = max(0, self.ledstrip.keylist[n] - decrease_amount)
                 led_changed = True
 
