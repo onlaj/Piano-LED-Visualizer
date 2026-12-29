@@ -276,9 +276,14 @@ function handleLedPinChange(value, selectElement) {
 
 function change_setting(setting_name, value, second_value = false, disable_sequence = false) {
     const xhttp = new XMLHttpRequest();
-    try {
-        value = value.replaceAll('#', '');
-    } catch {
+    // colors are sent without their "#", but file and network names must arrive exactly as they are
+    const keeps_hash = ['change_song_name', 'remove_song', 'download_song', 'learning_load_song',
+        'start_midi_play', 'connect_to_wifi'];
+    if (!keeps_hash.includes(setting_name)) {
+        try {
+            value = value.replaceAll('#', '');
+        } catch {
+        }
     }
     xhttp.onreadystatechange = function () {
         if (this.readyState === 4 && this.status === 200) {

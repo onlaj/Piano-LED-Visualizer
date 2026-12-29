@@ -250,7 +250,7 @@
                 <div class="p-2">
                     <button id="start_midi_play" onclick="song_name = document.getElementById('midi_player').src;
                         song_name = song_name.replace('api/change_setting?setting_name=download_song&value=', '');
-                        change_setting('start_midi_play', song_name);
+                        change_setting('start_midi_play', decodeURIComponent(song_name));
                         this.classList.add('hidden');
                         this.nextElementSibling.classList.remove('hidden');"
                             class="w-40 h-10 outline-none mb-2 glass-light hover:glass font-bold py-2 px-2 rounded-glass transition-smooth-fast inline-flex items-center">
