@@ -5,6 +5,7 @@ from lib.functions import (get_last_logs, find_between, fastColorWipe, play_midi
                            HAT_DISABLED, read_cover_open)
 from lib.led_animations import get_registry
 from lib.led_calibration import LedCalibration
+from lib.song_files import song_files, rename_plan
 import lib.colormaps as cmap
 import psutil
 import threading
@@ -1237,63 +1238,40 @@ def change_setting():
         if os.path.exists("Songs/" + second_value):
             return jsonify(success=False, reload_songs=True, error=second_value + " already exists")
 
-        if "_main" in value:
-            search_name = value.replace("_main.mid", "")
-            for fname in os.listdir('Songs'):
-                if search_name in fname:
-                    new_name = second_value.replace(".mid", "") + fname.replace(search_name, "")
-                    os.rename('Songs/' + fname, 'Songs/' + new_name)
-        else:
-            os.rename('Songs/' + value, 'Songs/' + second_value)
-            os.rename('Songs/cache/' + value + ".p", 'Songs/cache/' + second_value + ".p")
+        plan = rename_plan(value, second_value)
+        for old, new in plan:
+            if os.path.exists("Songs/" + new):
+                return jsonify(success=False, reload_songs=True, error=new + " already exists")
+
+        for old, new in plan:
+            os.rename("Songs/" + old, "Songs/" + new)
+            # the cache only exists once a song has been opened in Learning mode
+            if os.path.exists("Songs/cache/" + old + ".p"):
+                os.rename("Songs/cache/" + old + ".p", "Songs/cache/" + new + ".p")
 
         return jsonify(success=True, reload_songs=True)
 
     if setting_name == "remove_song":
-        if "_main" in value:
-            name_no_suffix = value.replace("_main.mid", "")
-            for fname in os.listdir('Songs'):
-                if name_no_suffix in fname:
-                    os.remove("Songs/" + fname)
-        else:
-            os.remove("Songs/" + value)
-
-            file_types = [".musicxml", ".xml", ".mxl", ".abc"]
-            for file_type in file_types:
-                try:
-                    os.remove("Songs/" + value.replace(".mid", file_type))
-                except:
-                    pass
-
-            try:
-                os.remove("Songs/cache/" + value + ".p")
-            except:
-                logger.info("No cache file for " + value)
+        for fname in song_files(value):
+            os.remove("Songs/" + fname)
+            if os.path.exists("Songs/cache/" + fname + ".p"):
+                os.remove("Songs/cache/" + fname + ".p")
 
         return jsonify(success=True, reload_songs=True)
 
     if setting_name == "download_song":
-        if "_main" in value:
-            zipObj = ZipFile("Songs/" + value.replace(".mid", "") + ".zip", 'w')
-            name_no_suffix = value.replace("_main.mid", "")
-            songs_count = 0
-            for fname in os.listdir('Songs'):
-                if name_no_suffix in fname and ".zip" not in fname:
-                    songs_count += 1
-                    zipObj.write("Songs/" + fname)
-            zipObj.close()
-            if songs_count == 1:
-                os.remove("Songs/" + value.replace(".mid", "") + ".zip")
-                return send_file(safe_join("../Songs/" + value), mimetype='application/x-csv',
-                                 download_name=value,
-                                 as_attachment=True)
-            else:
-                return send_file(safe_join("../Songs/" + value.replace(".mid", "")) + ".zip",
-                                 mimetype='application/x-csv',
-                                 download_name=value.replace(".mid", "") + ".zip", as_attachment=True)
-        else:
-            return send_file(safe_join("../Songs/" + value), mimetype='application/x-csv', download_name=value,
-                             as_attachment=True)
+        if value.endswith("_main.mid"):
+            tracks = [f for f in song_files(value) if not f.endswith(".zip")]
+            if len(tracks) > 1:
+                zip_name = value.replace(".mid", "") + ".zip"
+                with ZipFile("Songs/" + zip_name, 'w') as zip_obj:
+                    for fname in tracks:
+                        zip_obj.write("Songs/" + fname)
+                return send_file(safe_join("../Songs/" + zip_name), mimetype='application/x-csv',
+                                 download_name=zip_name, as_attachment=True)
+
+        return send_file(safe_join("../Songs/" + value), mimetype='application/x-csv', download_name=value,
+                         as_attachment=True)
 
     if setting_name == "download_sheet_music":
         file_types = [".musicxml", ".xml", ".mxl", ".abc"]
