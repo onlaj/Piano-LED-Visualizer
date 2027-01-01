@@ -89,5 +89,27 @@ class TestManageHotspot(unittest.TestCase):
         self.assertTrue(self.hotspot_enabled_after(10, default_route=""))
 
 
+class TestDisableSystemMidiScripts(unittest.TestCase):
+    def test_every_leftover_is_cleaned_up(self):
+        # Popen is the lowest layer: arguments it doesn't know raise TypeError.
+        with patch("lib.platform.os.path.exists", return_value=True), \
+                patch("subprocess.Popen", autospec=True) as popen:
+            popen.return_value.__enter__.return_value.communicate.return_value = (None, None)
+            popen.return_value.__enter__.return_value.poll.return_value = 0
+            PlatformRasp.disable_system_midi_scripts()
+
+        commands = [call.args[0][1:] for call in popen.call_args_list]
+        self.assertEqual(commands, [
+            ["rm", "-f", "/etc/udev/rules.d/33-midiusb.rules"],
+            ["rm", "-f", "/etc/udev/rules.d/33-midiusb.rules.disabled"],
+            ["udevadm", "control", "--reload"],
+            ["systemctl", "stop", "midi.service"],
+            ["systemctl", "disable", "midi.service"],
+            ["rm", "-f", "/lib/systemd/system/midi.service"],
+            ["systemctl", "daemon-reload"],
+            ["rm", "-f", "/usr/local/bin/connectall.py"],
+        ])
+
+
 if __name__ == '__main__':
     unittest.main()
