@@ -4,7 +4,7 @@ import subprocess
 import sys
 import unittest
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, mock_open, patch
 
 sys.path.append('./')
 sys.path.append('../')
@@ -87,6 +87,23 @@ class TestManageHotspot(unittest.TestCase):
 
     def test_no_connection_enables_hotspot(self):
         self.assertTrue(self.hotspot_enabled_after(10, default_route=""))
+
+
+class TestChangeLocalAddress(unittest.TestCase):
+    def hostname_for(self, new_name):
+        with patch("lib.platform.subprocess.run") as run, \
+                patch("builtins.open", mock_open(read_data="127.0.1.1\told\n")) as hosts:
+            self.assertTrue(PlatformRasp.change_local_address(new_name))
+        hostname = run.call_args_list[0].args[0][-1]
+        hosts().write.assert_called_once_with(f"127.0.1.1\t{hostname}\n")
+        return hostname
+
+    def test_local_suffix_is_removed(self):
+        self.assertEqual(self.hostname_for("piano.local"), "piano")
+
+    def test_last_letters_of_the_name_are_kept(self):
+        self.assertEqual(self.hostname_for("piano"), "piano")
+        self.assertEqual(self.hostname_for("local"), "local")
 
 
 if __name__ == '__main__':

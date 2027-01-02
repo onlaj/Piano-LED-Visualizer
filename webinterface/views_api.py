@@ -2313,7 +2313,8 @@ def change_local_address():
     try:
         success = app_state.platform.change_local_address(new_name)
         if success:
-            return jsonify({"success": True, "new_address": f"{new_name}.local"})
+            new_address = new_name if new_name.endswith('.local') else f"{new_name}.local"
+            return jsonify({"success": True, "new_address": new_address})
         else:
             return jsonify({"success": False, "error": "Failed to change address"}), 500
     except ValueError as e:
