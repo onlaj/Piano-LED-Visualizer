@@ -734,7 +734,7 @@ class PlatformRasp(PlatformBase):
 
     @staticmethod
     def change_local_address(new_name):
-        new_name = new_name.rstrip('.local')
+        new_name = re.sub(r'\.local$', '', new_name)
         logger.info("Changing local address to " + new_name)
         # Validate the new name
         if not re.match(r'^[a-zA-Z0-9-]+$', new_name):
